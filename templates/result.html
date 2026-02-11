@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-body">
+
+        <h2>Decision Result</h2>
+
+        {% if correct %}
+            <div class="result-badge ok">Correct decision</div>
+        {% else %}
+            <div class="result-badge bad">Incorrect decision</div>
+        {% endif %}
+
+        <p style="margin-top:10px;">{{ explanation }}</p>
+
+        <br>
+        <a class="btn primary" href="/">Back to Inbox</a>
+
+    </div>
+</div>
+
+{% endblock %}

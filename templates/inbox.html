@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="h1">Inbox</div>
+        <div class="muted">Pick an email. Decide the best action. Score updates after you submit.</div>
+      </div>
+
+      <form class="row" method="POST" action="{{ url_for('set_difficulty') }}">
+        <label class="muted">Difficulty</label>
+        <select name="difficulty" class="select">
+          <option value="EASY" {% if difficulty=="EASY" %}selected{% endif %}>EASY</option>
+          <option value="MEDIUM" {% if difficulty=="MEDIUM" %}selected{% endif %}>MEDIUM</option>
+          <option value="HARD" {% if difficulty=="HARD" %}selected{% endif %}>HARD</option>
+        </select>
+        <button class="btn secondary" type="submit">Apply</button>
+      </form>
+    </div>
+
+    <div class="table">
+      <div class="row head">
+        <div class="col from">FROM</div>
+        <div class="col subject">SUBJECT</div>
+        <div class="col sev">SEVERITY</div>
+        <div class="col status">STATUS</div>
+      </div>
+
+      {% for e in emails %}
+        {% set d = decisions.get(e.id|string) %}
+        {% set status = d.action if d else "new" %}
+
+        <a class="row item" href="{{ url_for('view_email', email_id=e.id) }}">
+          <div class="col from">
+            <div class="dot {% if status != 'new' %}done{% endif %}"></div>
+            <div>
+              <div class="strong">{{ e.from_name }}</div>
+              <div class="muted small">{{ e.from_email }}</div>
+            </div>
+          </div>
+
+          <div class="col subject">
+            <div class="strong">{{ e.subject }}</div>
+            <div class="muted small">{{ e.preview }}</div>
+          </div>
+
+          <div class="col sev">
+            <span class="pill sev-{{ e.severity|lower }}">{{ e.severity }}</span>
+            {% if e.has_link %}<span class="pill">LINK</span>{% endif %}
+          </div>
+
+          <div class="col status">
+            <span class="pill {% if status == 'new' %}pill-new{% else %}pill-done{% endif %}">
+              {{ status|upper }}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="h2">Session Metrics</div>
+        <div class="muted">SOC view of decisions across this run.</div>
+      </div>
+      <a class="btn" href="{{ url_for('dashboard') }}">Open SOC Dashboard →</a>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="muted">Score</div>
+        <div class="big">{{ metrics.score }}</div>
+      </div>
+      <div class="metric">
+        <div class="muted">Accuracy</div>
+        <div class="big">{{ metrics.accuracy }}%</div>
+      </div>
+      <div class="metric">
+        <div class="muted">Handled</div>
+        <div class="big">{{ metrics.handled }}</div>
+      </div>
+      <div class="metric">
+        <div class="muted">Reported</div>
+        <div class="big">{{ metrics.reported }}</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="h3">What to do</div>
+    <ul class="muted">
+      <li><b>Report</b> if phishing indicators exist (domain mismatch, urgency, fake login).</li>
+      <li><b>Reply</b> only for legitimate internal/vendor threads (we included 1–2).</li>
+      <li><b>Ignore</b> for low-risk noise or non-actionable messages.</li>
+      <li><b>Open Link</b> only if clearly legitimate and expected (still scored).</li>
+    </ul>
+
+    <div class="row mt">
+      <a class="btn secondary" href="{{ url_for('export_json') }}">Export JSON</a>
+      <a class="btn danger" href="{{ url_for('reset') }}">Reset Session</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

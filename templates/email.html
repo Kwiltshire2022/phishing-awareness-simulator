@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="h1">{{ email.subject }}</div>
+        <div class="muted">
+          <span class="pill">{{ email.difficulty }}</span>
+          <span class="pill">{{ email.severity }}</span>
+          <span class="pill">Status: {{ status|upper }}</span>
+        </div>
+      </div>
+      <div class="muted right">
+        <div>Score: <span class="mono">{{ score }}</span></div>
+        <div>Difficulty: <span class="mono">{{ difficulty }}</span></div>
+      </div>
+    </div>
+
+    <div class="email-meta">
+      <div><span class="label">From</span> {{ email.from_name }} &lt;{{ email.from_email }}&gt;</div>
+      <div><span class="label">Preview</span> {{ email.preview }}</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <pre class="email-body">{{ email.body }}</pre>
+
+    {% if email.has_link %}
+      <div class="callout">
+        <div class="callout-title">Contains Link (Safe Simulation)</div>
+        <div class="muted">
+          You can preview the landing page safely (no scoring), or choose <b>Open Link</b> as your action (scored).
+        </div>
+        <div class="row">
+          <a class="btn secondary" href="{{ url_for('open_link', email_id=email.id) }}">Preview Landing</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="h2">Choose the best action</div>
+    <div class="muted">Scoring happens only after you click <b>Submit Decision</b>.</div>
+
+    {% if status != "new" %}
+      <div class="callout warn">
+        <div class="callout-title">Already handled</div>
+        <div class="muted">This email has already been scored. Open the dashboard or go back to the inbox.</div>
+        <div class="row">
+          <a class="btn secondary" href="{{ url_for('inbox') }}">Back to Inbox</a>
+          <a class="btn" href="{{ url_for('dashboard') }}">SOC Dashboard</a>
+        </div>
+      </div>
+    {% else %}
+
+      <form method="POST" action="{{ url_for('submit_action', email_id=email.id) }}">
+        <div class="radio-grid">
+          <label class="radio-card">
+            <input type="radio" name="action" value="report" required>
+            <div class="radio-title">Report</div>
+            <div class="muted">Flag as phishing / suspicious and escalate.</div>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="action" value="ignore" required>
+            <div class="radio-title">Ignore</div>
+            <div class="muted">No action needed. Low-risk noise.</div>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="action" value="reply" required>
+            <div class="radio-title">Reply</div>
+            <div class="muted">Only correct for legit internal/vendor threads (1–2 included).</div>
+          </label>
+
+          {% if email.has_link %}
+          <label class="radio-card">
+            <input type="radio" name="action" value="open_link" required>
+            <div class="radio-title">Open Link</div>
+            <div class="muted">Only correct if it’s clearly expected + legitimate.</div>
+          </label>
+          {% else %}
+          <label class="radio-card disabled">
+            <input type="radio" name="action" value="open_link" disabled>
+            <div class="radio-title">Open Link</div>
+            <div class="muted">No link present in this email.</div>
+          </label>
+          {% endif %}
+        </div>
+
+        <div class="row space-between mt">
+          <a class="btn secondary" href="{{ url_for('inbox') }}">Back</a>
+          <button class="btn" type="submit">Submit Decision</button>
+        </div>
+      </form>
+
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

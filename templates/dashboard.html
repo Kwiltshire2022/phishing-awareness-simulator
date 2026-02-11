@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="grid two">
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">SOC Dashboard</h2>
+        <p class="card-sub">Session summary, mistakes, and analyst-style breakdown.</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">Score</div>
+          <div class="v">{{ score|default(0) }}</div>
+        </div>
+        <div class="metric">
+          <div class="k">Accuracy</div>
+          <div class="v">{{ accuracy|default(0) }}%</div>
+        </div>
+        <div class="metric">
+          <div class="k">Handled</div>
+          <div class="v small">{{ handled|default(0) }}</div>
+        </div>
+        <div class="metric">
+          <div class="k">Reported</div>
+          <div class="v small">{{ reported|default(0) }}</div>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <h3 class="section-title">Top Missed Red Flags</h3>
+      {% if top_missed %}
+        <ul class="list">
+          {% for item in top_missed %}
+            <li><span class="bullet"></span>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="small-muted">No missed red flags yet (or none were recorded this run).</p>
+      {% endif %}
+
+      <div class="hr"></div>
+
+      <h3 class="section-title">Decision Timeline</h3>
+      {% if timeline %}
+        <div class="timeline">
+          {% for t in timeline %}
+            <div class="timeline-row">
+              <div class="time">{{ t.time|default("—") }}</div>
+              <div class="detail">
+                <div class="bold">{{ t.subject|default("Email") }}</div>
+                <div class="small-muted">
+                  Action: <strong>{{ t.action|default("—") }}</strong>
+                  · Result: <strong>{{ t.result|default("—") }}</strong>
+                  · Severity: <strong>{{ t.sev|default("—") }}</strong>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small-muted">No decisions recorded yet. Go back to Inbox and score a few.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3 class="section-title">Export</h3>
+    </div>
+
+    <div class="card-body">
+      <p class="small-muted">Download a JSON summary for portfolio / recruiter review.</p>
+
+      <div style="margin-top:12px;">
+        <a class="btn primary" href="/export">Export JSON</a>
+        <a class="btn" href="/">Back to Inbox</a>
+      </div>
+
+      <div class="hr"></div>
+
+      <h3 class="section-title">Raw Session Log</h3>
+      <pre class="code">{{ log|default("No log data available.") }}</pre>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

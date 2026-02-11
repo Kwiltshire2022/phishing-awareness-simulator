@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ title or "Phishing Awareness Simulator" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="container">
+    <!-- Top HUD / Header -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="nav">
+        <!-- Brand -->
+        <div class="brand">
+          <div class="title">Phishing Awareness Simulator</div>
+          <div class="sub">SOC-style triage, decisions, scoring</div>
+        </div>
+
+        <!-- Nav -->
+        <div class="row" style="gap:6px;">
+          <a href="{{ url_for('inbox') }}">Inbox</a>
+          <a href="{{ url_for('dashboard') }}">SOC Dashboard</a>
+          <a href="{{ url_for('reset') }}">Reset</a>
+        </div>
+
+        <!-- HUD pills (safe even if values not passed) -->
+        <div class="row" style="gap:8px; align-items:center;">
+          <span class="pill">
+            Difficulty&nbsp;<span class="strong mono">{{ (difficulty or "EASY") }}</span>
+          </span>
+          <span class="pill">
+            Score&nbsp;<span class="strong mono">{{ (metrics.score if metrics is defined else score) or 0 }}</span>
+          </span>
+          <span class="pill">
+            Accuracy&nbsp;<span class="strong mono">
+              {% if metrics is defined and metrics.accuracy is defined %}
+                {{ metrics.accuracy }}%
+              {% elif accuracy is defined %}
+                {{ accuracy }}%
+              {% else %}
+                0%
+              {% endif %}
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
